@@ -1,0 +1,16 @@
+# Repo autocontenido. Rangos acotados: aceptan mejoras menores, no versiones mayores.
+
+# LangGraph: StateGraph, ToolNode/tools_condition y checkpointer SQLite (async)
+langgraph>=1.2,<2
+langgraph-prebuilt>=1.1,<2
+langgraph-checkpoint-sqlite>=3.1,<4
+aiosqlite>=0.22,<1
+
+# LangChain y proveedores del LLM (Ollama local por defecto; OpenAI o Anthropic opcionales)
+langchain-core>=1.7,<2
+langchain-ollama>=1.1,<2
+langchain-openai>=1.7,<2
+langchain-anthropic>=1.7,<2
+
+pydantic>=2.11,<3
+python-dotenv>=1.0,<2

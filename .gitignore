@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+# Se generan solos: base de la tienda y memoria del agente (checkpoints)
+data/*.db
+data/*.sqlite
+data/*.sqlite-*

@@ -1,0 +1,28 @@
+# Configuración de herramientas (el proyecto se instala con requirements.txt).
+[project]
+name = "carom-agente-langgraph"
+version = "1.0.0"
+description = "CaroM - Pre-entrega 5: Agente de razonamiento cíclico con memoria persistente (LangGraph)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "ASYNC"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["agente", "config", "errores", "grafo", "herramientas", "main", "tienda", "traza", "tests"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["tienda.py", "herramientas.py", "config.py", "errores.py", "grafo.py", "traza.py", "agente.py", "main.py"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
