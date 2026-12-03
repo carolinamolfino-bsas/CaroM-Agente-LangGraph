@@ -14,3 +14,9 @@ langchain-anthropic>=1.7,<2
 
 pydantic>=2.11,<3
 python-dotenv>=1.0,<2
+
+# Tests y controles de calidad: incluidos acá para que `pip install -r requirements.txt`
+# alcance para correr `python -m pytest` sin pasos extra.
+pytest>=8,<10
+ruff>=0.15,<1
+mypy>=2,<3

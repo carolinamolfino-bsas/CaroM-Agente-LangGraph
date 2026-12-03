@@ -69,8 +69,8 @@ Los argumentos se validan con Pydantic. Si el modelo manda un tipo incorrecto, t
 git clone https://github.com/carolinamolfino-bsas/CaroM-Agente-LangGraph.git
 cd CaroM-Agente-LangGraph
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-dev.txt    # Windows
-# Linux/macOS: .venv/bin/python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m pip install -r requirements.txt        # Windows (incluye pytest)
+# Linux/macOS: .venv/bin/python -m pip install -r requirements.txt
 cp .env.example .env            # Windows: copy .env.example .env
 ```
 
