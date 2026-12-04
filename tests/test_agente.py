@@ -89,6 +89,17 @@ def test_docstrings_descriptivos(herramientas):
         assert all(p.get("description") for p in t.args_schema.model_json_schema()["properties"].values())
 
 
+def test_prompt_y_docstrings_cubren_los_fallos_de_la_primera_corrida(herramientas):
+    """Ajustes tras la corrida real 1 (ver README): encadenar sin pedir permiso,
+    buscar el cliente antes de preguntar y nombrar las opciones al pedir aclaración."""
+    from grafo import SYSTEM_PROMPT
+
+    assert "pidas permiso" in SYSTEM_PROMPT and "TODAS las partes" in SYSTEM_PROMPT
+    assert "SIEMPRE con buscar_clientes" in SYSTEM_PROMPT
+    assert "nombre y ciudad" in herramientas["buscar_clientes"].description
+    assert "en el mismo turno" in herramientas["buscar_pedidos"].description
+
+
 def test_formato_de_pesos():
     assert pesos(14500) == "$14.500" and pesos(85000) == "$85.000"
 

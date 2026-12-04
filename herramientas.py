@@ -65,11 +65,13 @@ def crear_herramientas(db: TiendaDB) -> list[BaseTool]:
     async def buscar_clientes(nombre: str) -> list[dict[str, Any]]:
         """Busca clientes de la tienda TecnoSur por nombre o apellido y devuelve su cliente_id.
 
-        Usala SIEMPRE que el usuario mencione a un cliente por su nombre y necesites su
-        cliente_id para otra herramienta. Devuelve una lista de coincidencias con
-        cliente_id, nombre y ciudad.
+        Usala SIEMPRE que el usuario mencione a un cliente por su nombre, ANTES de
+        preguntarle nada, aunque el nombre parezca mal escrito: la búsqueda ignora
+        mayúsculas y tildes. Devuelve una lista de coincidencias con cliente_id, nombre
+        y ciudad.
         - Si devuelve VARIOS clientes y no queda claro a cuál se refiere el usuario,
-          NO elijas uno: preguntale al usuario a cuál se refiere.
+          NO elijas uno: preguntale a cuál se refiere, mencionando cada opción con su
+          nombre y ciudad.
         - Si no encuentra a nadie, devuelve un error: reintentá con sólo el apellido o
           sólo el nombre (puede haber errores de tipeo).
         """
@@ -95,7 +97,8 @@ def crear_herramientas(db: TiendaDB) -> list[BaseTool]:
         Devuelve: cliente, cantidad_pedidos (sin cancelados), total_facturado (suma de los
         pedidos no cancelados, en pesos), cancelados, y la lista de pedidos ordenada por
         fecha (el último de la lista es el más reciente) con pedido_id, fecha, estado y total.
-        Para ver qué productos tiene un pedido, usá `detalle_pedido`.
+        Para saber qué se compró en un pedido, llamá a `detalle_pedido` con su pedido_id
+        en el mismo turno (no le preguntes al usuario si quiere verlo).
         """
         cliente = await db.cliente(cliente_id)
         if cliente is None:
