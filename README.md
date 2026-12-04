@@ -50,7 +50,7 @@ CaroM-Agente-LangGraph/
 ├── main.py           # 7 escenarios con verificación automática y --guardar
 ├── config.py · errores.py
 ├── ejemplos/         # Traza real de ejecución (.json y .log)
-└── tests/            # 31 tests offline (LLM simulado, grafo y SQLite reales)
+└── tests/            # 32 tests offline (LLM simulado, grafo y SQLite reales)
 ```
 
 ## Las herramientas
@@ -119,7 +119,31 @@ python agente.py --olvidar --thread mi-charla                  # borra el hilo
 
 ## Resultados de la ejecución real
 
-> Pendiente: se completa con la corrida real (`python main.py --guardar ejemplos/traza_react`).
+Se corrió con Ollama local (`qwen2.5:7b`, temperatura 0), con `python main.py --guardar ejemplos/traza_react`. Hubo dos corridas: la primera mostró fallas, se ajustaron el prompt y los docstrings de las herramientas, y se volvió a correr. Las dos trazas quedan guardadas como evidencia.
+
+| Escenario | Chequeos | Corrida 1 | Corrida 2 |
+|---|---|---|---|
+| Memoria (agente reabierto entre turnos) | 3 | 3/3 | 3/3 |
+| Razonamiento multi-paso (María Fernández) | 3 | 1/3 | 2/3 |
+| Ciclo de retorno ("Rodrigo Peraltta") | 1 | 0/1 | 0/1 |
+| Trampa: cliente inexistente (999) | 2 | 2/2 | 2/2 |
+| Trampa: cliente ambiguo (García) | 2 | 1/2 | 2/2 |
+| Trampa: premisa falsa (pedido 1003) | 2 | 2/2 | 2/2 |
+| Trampa: fuera de tema | 2 | 2/2 | 2/2 |
+| **Total** | **15** | **11/15** | **13/15** |
+
+- Corrida 1: [`ejemplos/traza_react_corrida1.log`](ejemplos/traza_react_corrida1.log) (y `.json`).
+- Corrida 2 (final): [`ejemplos/traza_react.log`](ejemplos/traza_react.log) (y `.json`).
+
+**Qué cambió entre corridas.** En la corrida 1 el modelo frenaba a mitad de camino y ofrecía "¿desea que veamos el detalle?", pedía el nombre completo sin buscar, y ante los dos García preguntaba "¿a cuál?" sin nombrarlos. Se reforzó el prompt (resolver la pregunta completa en el mismo turno, sin pedir permiso para usar herramientas; nombrar cada opción si hay ambigüedad) y los docstrings de `buscar_clientes` y `buscar_pedidos`. Un test verifica que esas instrucciones sigan presentes.
+
+**Qué mejoró.** La ambigüedad quedó resuelta: el agente nombra a Lucía García (Mendoza) y a Martín García (Buenos Aires) y pregunta a cuál se refiere. En el multi-paso ahora informa el total correcto ($22.700) tras encadenar `buscar_clientes` → `buscar_pedidos`. La memoria funciona con el agente reabierto: a "¿Y el último?" responde el pedido 1006 ($6.200) sin volver a llamar herramientas.
+
+**Qué sigue fallando, y por qué.** Las dos fallas que quedan son del mismo tipo: el modelo prefiere preguntarle al usuario antes que hacer un paso más por su cuenta.
+- Multi-paso: llega al pedido 1003 pero no llama a `detalle_pedido`, y termina con "¿Desea ver el detalle de su último pedido?". Por eso no menciona los auriculares.
+- Ciclo de retorno: recibe el error de `buscar_clientes` con la pista "reintentá con una parte del nombre", pero le pide el dato al usuario en vez de reintentar con "Rodrigo" o "Peralta".
+
+El grafo sí permite esos pasos: el ciclo `agente → tools → agente` está, el error vuelve al modelo como `ToolMessage` y los tests con un modelo simulado recorren ambos caminos completos. La decisión de no seguir la toma el LLM. Con un modelo local de 7B esa es una limitación conocida; no se probó con un modelo más grande, porque el proyecto se corre sin API key paga. No se forzó el resultado con reglas manuales (por ejemplo, búsqueda aproximada dentro de la herramienta), para no ocultar el comportamiento real del agente.
 
 ## Decisiones de diseño
 
@@ -152,7 +176,7 @@ python agente.py --olvidar --thread mi-charla                  # borra el hilo
 ## Tests y CI
 
 ```bash
-python -m pytest -q   # 31 tests, sin red ni modelos
+python -m pytest -q   # 32 tests, sin red ni modelos
 ruff check .
 mypy
 ```
