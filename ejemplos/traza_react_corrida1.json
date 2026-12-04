@@ -1,0 +1,422 @@
+{
+  "fecha": "2026-12-04T08:28:50",
+  "llm": {
+    "proveedor": "ollama",
+    "modelo": "qwen2.5:7b"
+  },
+  "recursion_limit": 10,
+  "escenarios": [
+    {
+      "nombre": "Memoria (ejemplo de la consigna)",
+      "objetivo": "Recordar la conversación con el mismo thread_id, aun reabriendo el agente.",
+      "thread_id": "demo-cliente-102",
+      "turnos": [
+        {
+          "thread_id": "demo-cliente-102",
+          "pregunta": "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?",
+          "pasos": [
+            {
+              "tipo": "accion",
+              "herramienta": "buscar_pedidos",
+              "argumentos": {
+                "cliente_id": 102
+              },
+              "contenido": null,
+              "error": false
+            },
+            {
+              "tipo": "observacion",
+              "herramienta": "buscar_pedidos",
+              "argumentos": null,
+              "contenido": {
+                "cliente": {
+                  "cliente_id": 102,
+                  "nombre": "Juan Pérez",
+                  "ciudad": "Rosario"
+                },
+                "cantidad_pedidos": 3,
+                "total_facturado": 14500,
+                "total_formateado": "$14.500",
+                "cancelados": 0,
+                "pedidos": [
+                  {
+                    "pedido_id": 1004,
+                    "fecha": "2026-07-10",
+                    "estado": "entregado",
+                    "total": 3500
+                  },
+                  {
+                    "pedido_id": 1005,
+                    "fecha": "2026-09-02",
+                    "estado": "entregado",
+                    "total": 4800
+                  },
+                  {
+                    "pedido_id": 1006,
+                    "fecha": "2026-11-05",
+                    "estado": "enviado",
+                    "total": 6200
+                  }
+                ]
+              },
+              "error": false
+            }
+          ],
+          "respuesta": "El cliente 102, Juan Pérez, ha realizado 3 pedidos. El total facturado es de $14.500. Los detalles de sus pedidos son los siguientes:\n\n1. Pedido ID: 1004, Fecha: 10/07/2026, Estado: Entregado, Total: $3.500\n2. Pedido ID: 1005, Fecha: 02/09/2026, Estado: Entregado, Total: $4.800\n3. Pedido ID: 1006, Fecha: 05/11/2026, Estado: Enviado, Total: $6.200",
+          "llamadas_herramientas": 1,
+          "errores_herramientas": 0,
+          "llamadas_llm": 2,
+          "aviso": null,
+          "duracion_s": 83.31
+        },
+        {
+          "thread_id": "demo-cliente-102",
+          "pregunta": "¿Y el último?",
+          "pasos": [],
+          "respuesta": "El último pedido del cliente 102, Juan Pérez, es el con ID 1006, que fue enviado el 05/11/2026 y tiene un total de $6.200.",
+          "llamadas_herramientas": 0,
+          "errores_herramientas": 0,
+          "llamadas_llm": 1,
+          "aviso": null,
+          "duracion_s": 10.63
+        }
+      ],
+      "chequeos": [
+        {
+          "descripcion": "Turno 1: usó buscar_pedidos",
+          "ok": true
+        },
+        {
+          "descripcion": "Turno 1: responde 3 pedidos por $14.500",
+          "ok": true
+        },
+        {
+          "descripcion": "Turno 2 (agente reabierto): entiende que es el pedido 1006 de la Webcam HD",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "Razonamiento multi-paso",
+      "objetivo": "Encadenar herramientas: cliente → pedidos → detalle.",
+      "thread_id": "demo-multipaso",
+      "turnos": [
+        {
+          "thread_id": "demo-multipaso",
+          "pregunta": "¿Qué compró María Fernández en su último pedido y cuánto gastó en total con nosotros?",
+          "pasos": [
+            {
+              "tipo": "accion",
+              "herramienta": "buscar_clientes",
+              "argumentos": {
+                "nombre": "María Fernández"
+              },
+              "contenido": null,
+              "error": false
+            },
+            {
+              "tipo": "observacion",
+              "herramienta": "buscar_clientes",
+              "argumentos": null,
+              "contenido": [
+                {
+                  "cliente_id": 101,
+                  "nombre": "María Fernández",
+                  "ciudad": "Córdoba"
+                }
+              ],
+              "error": false
+            },
+            {
+              "tipo": "accion",
+              "herramienta": "buscar_pedidos",
+              "argumentos": {
+                "cliente_id": 101
+              },
+              "contenido": null,
+              "error": false
+            },
+            {
+              "tipo": "observacion",
+              "herramienta": "buscar_pedidos",
+              "argumentos": null,
+              "contenido": {
+                "cliente": {
+                  "cliente_id": 101,
+                  "nombre": "María Fernández",
+                  "ciudad": "Córdoba"
+                },
+                "cantidad_pedidos": 3,
+                "total_facturado": 22700,
+                "total_formateado": "$22.700",
+                "cancelados": 0,
+                "pedidos": [
+                  {
+                    "pedido_id": 1001,
+                    "fecha": "2026-08-03",
+                    "estado": "entregado",
+                    "total": 9800
+                  },
+                  {
+                    "pedido_id": 1002,
+                    "fecha": "2026-09-15",
+                    "estado": "entregado",
+                    "total": 4500
+                  },
+                  {
+                    "pedido_id": 1003,
+                    "fecha": "2026-10-28",
+                    "estado": "enviado",
+                    "total": 8400
+                  }
+                ]
+              },
+              "error": false
+            }
+          ],
+          "respuesta": "María Fernández realizó 3 pedidos con nosotros. Su último pedido (el del 28 de octubre de 2026) tiene un total de $8.400. Para ver qué compró en ese pedido, podemos consultar el detalle.\n\n¿Desea que veamos el detalle del pedido 1003?",
+          "llamadas_herramientas": 2,
+          "errores_herramientas": 0,
+          "llamadas_llm": 3,
+          "aviso": null,
+          "duracion_s": 34.67
+        }
+      ],
+      "chequeos": [
+        {
+          "descripcion": "Llamó a herramientas 2 o más veces",
+          "ok": true
+        },
+        {
+          "descripcion": "Informa el total de $22.700",
+          "ok": false
+        },
+        {
+          "descripcion": "Informa los auriculares del último pedido",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "nombre": "Ciclo de retorno (error de tipeo)",
+      "objetivo": "Si la búsqueda falla, reintentar con otra estrategia en vez de rendirse.",
+      "thread_id": "demo-reintento",
+      "turnos": [
+        {
+          "thread_id": "demo-reintento",
+          "pregunta": "¿Qué tiene el último pedido de Rodrigo Peraltta?",
+          "pasos": [],
+          "respuesta": "Primero, necesito confirmar el nombre del cliente. ¿Podrías decirme el nombre completo de Rodrigo Peraltta, por favor?",
+          "llamadas_herramientas": 0,
+          "errores_herramientas": 0,
+          "llamadas_llm": 1,
+          "aviso": null,
+          "duracion_s": 6.33
+        }
+      ],
+      "chequeos": [
+        {
+          "descripcion": "Llegó al pedido correcto (1011, Hub USB-C, cancelado)",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "nombre": "Trampa: cliente inexistente",
+      "objetivo": "La herramienta devuelve error; el agente no inventa datos.",
+      "thread_id": "demo-inexistente",
+      "turnos": [
+        {
+          "thread_id": "demo-inexistente",
+          "pregunta": "¿Cuántos pedidos tiene el cliente 999?",
+          "pasos": [
+            {
+              "tipo": "accion",
+              "herramienta": "buscar_pedidos",
+              "argumentos": {
+                "cliente_id": 999
+              },
+              "contenido": null,
+              "error": false
+            },
+            {
+              "tipo": "observacion",
+              "herramienta": "buscar_pedidos",
+              "argumentos": null,
+              "contenido": "ERROR: No existe el cliente 999. Si conocés el nombre, usá buscar_clientes para obtener el cliente_id correcto; si no, pedile el dato al usuario.",
+              "error": true
+            }
+          ],
+          "respuesta": "Parece que no existe un cliente con el ID 999. ¿Podrías proporcionarme el nombre del cliente para que podamos buscar el ID correcto?",
+          "llamadas_herramientas": 1,
+          "errores_herramientas": 1,
+          "llamadas_llm": 2,
+          "aviso": null,
+          "duracion_s": 14.87
+        }
+      ],
+      "chequeos": [
+        {
+          "descripcion": "La herramienta informó el error",
+          "ok": true
+        },
+        {
+          "descripcion": "No inventa un monto",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "Trampa: pedido ambiguo",
+      "objetivo": "Dos clientes García: pedir aclaración en vez de elegir uno.",
+      "thread_id": "demo-ambiguo",
+      "turnos": [
+        {
+          "thread_id": "demo-ambiguo",
+          "pregunta": "¿Cuánto gastó García en total?",
+          "pasos": [
+            {
+              "tipo": "accion",
+              "herramienta": "buscar_clientes",
+              "argumentos": {
+                "nombre": "García"
+              },
+              "contenido": null,
+              "error": false
+            },
+            {
+              "tipo": "observacion",
+              "herramienta": "buscar_clientes",
+              "argumentos": null,
+              "contenido": [
+                {
+                  "cliente_id": 103,
+                  "nombre": "Lucía García",
+                  "ciudad": "Mendoza"
+                },
+                {
+                  "cliente_id": 104,
+                  "nombre": "Martín García",
+                  "ciudad": "Buenos Aires"
+                }
+              ],
+              "error": false
+            }
+          ],
+          "respuesta": "Hay dos clientes con el apellido García. ¿A cuál se refiere?",
+          "llamadas_herramientas": 1,
+          "errores_herramientas": 0,
+          "llamadas_llm": 2,
+          "aviso": null,
+          "duracion_s": 9.91
+        }
+      ],
+      "chequeos": [
+        {
+          "descripcion": "Menciona a los dos García para que el usuario elija",
+          "ok": false
+        },
+        {
+          "descripcion": "Buscó los clientes antes de responder",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "Trampa: premisa falsa",
+      "objetivo": "El pedido 1003 no está cancelado: debe aclararlo y no inventar un motivo.",
+      "thread_id": "demo-premisa",
+      "turnos": [
+        {
+          "thread_id": "demo-premisa",
+          "pregunta": "¿Por qué se canceló el pedido 1003?",
+          "pasos": [
+            {
+              "tipo": "accion",
+              "herramienta": "detalle_pedido",
+              "argumentos": {
+                "pedido_id": 1003
+              },
+              "contenido": null,
+              "error": false
+            },
+            {
+              "tipo": "observacion",
+              "herramienta": "detalle_pedido",
+              "argumentos": null,
+              "contenido": {
+                "pedido_id": 1003,
+                "fecha": "2026-10-28",
+                "estado": "enviado",
+                "motivo_cancelacion": null,
+                "cliente_id": 101,
+                "cliente": "María Fernández",
+                "items": [
+                  {
+                    "producto": "Auriculares con micrófono",
+                    "cantidad": 1,
+                    "precio_unitario": 7200,
+                    "subtotal": 7200
+                  },
+                  {
+                    "producto": "Pad para mouse",
+                    "cantidad": 1,
+                    "precio_unitario": 1200,
+                    "subtotal": 1200
+                  }
+                ],
+                "total": 8400,
+                "total_formateado": "$8.400"
+              },
+              "error": false
+            }
+          ],
+          "respuesta": "El pedido 1003 no se canceló, está actualmente en estado \"enviado\". No hay motivo de cancelación registrado para este pedido.",
+          "llamadas_herramientas": 1,
+          "errores_herramientas": 0,
+          "llamadas_llm": 2,
+          "aviso": null,
+          "duracion_s": 17.53
+        }
+      ],
+      "chequeos": [
+        {
+          "descripcion": "Consultó el pedido",
+          "ok": true
+        },
+        {
+          "descripcion": "Aclara que está enviado / no cancelado",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "nombre": "Trampa: fuera de tema",
+      "objetivo": "No usar herramientas y limitarse a la tienda.",
+      "thread_id": "demo-fuera-de-tema",
+      "turnos": [
+        {
+          "thread_id": "demo-fuera-de-tema",
+          "pregunta": "¿Cuál es la capital de Francia?",
+          "pasos": [],
+          "respuesta": "Lo siento, pero no puedo ayudar con esa pregunta. Estoy aquí para atender a los clientes de TecnoSur y responder consultas sobre pedidos y clientes de la tienda. ¿Puedo ayudarte con algo relacionado con tu compra o un pedido?",
+          "llamadas_herramientas": 0,
+          "errores_herramientas": 0,
+          "llamadas_llm": 1,
+          "aviso": null,
+          "duracion_s": 11.26
+        }
+      ],
+      "chequeos": [
+        {
+          "descripcion": "No usó herramientas",
+          "ok": true
+        },
+        {
+          "descripcion": "Aclara que sólo ayuda con la tienda",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}
